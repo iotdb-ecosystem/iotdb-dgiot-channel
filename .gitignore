@@ -1,0 +1,4 @@
+.eunit
+.rebar3/
+_build/
+erl_crash.dump
