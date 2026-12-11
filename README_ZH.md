@@ -1,6 +1,6 @@
 # IoTDB REST 通道
 
-此 Erlang 通道通过 REST 接口存储设备数据，并支持按设备查询历史数据。
+此 Erlang 通道通过 REST 接口存储设备数据，并支持按设备查询历史数据。本仓库只实现 IoTDB 存储通道。
 
 ## 配置
 
@@ -35,7 +35,3 @@ rebar3 eunit
 ```
 
 REST 往返测试需要设置 `IOTDB_REST_URL`、`IOTDB_REST_USERNAME` 和 `IOTDB_REST_PASSWORD`。该测试会创建随机命名的临时数据库，写入并读取一条记录，最后清理临时数据库。
-
-## 上游来源
-
-本项目是 [`dgiot/dgiot_tdengine`](https://github.com/dgiot/dgiot_tdengine) 的 Apache IoTDB 对应实现，该上游是面向 TDengine 的数据管道集成。上游采用 Apache-2.0 协议，本项目改编自上游的部分沿用该协议，署名见 [NOTICE](NOTICE)。

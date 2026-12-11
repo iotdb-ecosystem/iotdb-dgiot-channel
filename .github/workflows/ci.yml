@@ -4,18 +4,18 @@ name: CI
 # READ THIS FIRST: this workflow is a COMPILE-ONLY check, not a runtime CI.
 #
 # Why it cannot be a normal `rebar3 compile`: this repo depends on the dgiot
-# platform. rebar.config has {deps, []}, and the 18 -include_lib directives in
-# src/ point at dgiot/include/logger.hrl (16) and
+# platform. rebar.config has {deps, []}, and the 8 -include_lib directives in
+# src/ point at dgiot/include/logger.hrl (6) and
 # dgiot_device/include/dgiot_device.hrl (2). dgiot, dgiot_parse, dgiot_bridge
-# and dgiot_device -- the applications named in src/dgiot_tdengine.app.src --
+# and dgiot_device -- the applications named in src/dgiot_iotdb.app.src --
 # are closed-source dgiot platform apps and are NOT published on Hex, so they
 # can never be fetched or built here. (The vendored ./rebar3 escript is also
 # stale: it dies with 'BEAM file was compiled for an old version of the
 # runtime system'.)
 #
-# So the job compiles src/ (23 modules) with plain `erlc` against ci/stubs/, a
+# So the job compiles src/ (11 modules) with plain `erlc` against ci/stubs/, a
 # hand-written stand-in for those two platform headers. The stubs are no-ops:
-# ?LOG/2 and ?LOG/3 expand to the atom `ok`, and dgiot_device.hrl is empty
+# ?LOG/3 expands to the atom `ok`, and dgiot_device.hrl is empty
 # because nothing in src/ actually references it.
 #
 # WHAT A GREEN BUILD MEANS:   every module in src/ parses, and every macro and

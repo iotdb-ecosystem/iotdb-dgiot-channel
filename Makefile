@@ -33,15 +33,6 @@ distclean:
 	@rm -rf _build
 	@rm -f data/app.*.config data/vm.*.args rebar.lock
 
-CUTTLEFISH_SCRIPT = _build/default/lib/cuttlefish/cuttlefish
-
-$(CUTTLEFISH_SCRIPT):
-	@${REBAR} get-deps
-	@if [ ! -f cuttlefish ]; then make -C _build/default/lib/cuttlefish; fi
-
-app.config: $(CUTTLEFISH_SCRIPT)
-	$(verbose) $(CUTTLEFISH_SCRIPT) -l info -e etc/ -c etc/dgiot_tdengine.conf -i priv/dgiot_tdengine.schema -d data
-
 ## Compile-only check with the CI header stubs (same command as .github/workflows/ci.yml).
 ## Needs Docker. dgiot/dgiot_device are platform apps not on Hex, so the real headers
 ## cannot be resolved; ci/stubs only makes the sources parse -- see the CI file header.

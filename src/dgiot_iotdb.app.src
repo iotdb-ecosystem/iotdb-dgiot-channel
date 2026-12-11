@@ -1,0 +1,21 @@
+{application, dgiot_iotdb,
+ [{description, "IoTDB storage channel"},
+  {vsn, "4.3.0"},
+  {registered, []},
+  {applications,
+    [kernel,
+     stdlib,
+     inets,
+     ssl,
+     dgiot,
+     dgiot_parse,
+     dgiot_bridge,
+     dgiot_device
+    ]},
+  {env,[]},
+  {modules, []},
+
+  {maintainers, []},
+  {licenses, ["Apache 2.0"]},
+  {links, []}
+ ]}.

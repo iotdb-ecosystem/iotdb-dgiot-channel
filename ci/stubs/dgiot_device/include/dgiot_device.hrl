@@ -7,9 +7,9 @@
 %%
 %% Macro/record inventory: ZERO. A full scan of src/ found no ?MACRO and no
 %% #record{} name that has to come from this header -- every macro actually used
-%% is either defined locally in the module or in the repo's own include/*.hrl
-%% (dgiot_iotdb.hrl, dgiot_tdengine.hrl). Both -include_lib lines above are
-%% therefore currently dead weight, and the stub only has to exist and parse.
+%% is either defined locally in the module or in the repo's own include/dgiot_iotdb.hrl.
+%% Both -include_lib lines above are therefore currently dead weight, and the stub
+%% only has to exist and parse.
 %%
 %% This is deliberate, not laziness: if a later commit starts using a
 %% dgiot_device macro or record, erlc will fail here with "undefined macro" or
