@@ -41,3 +41,13 @@ $(CUTTLEFISH_SCRIPT):
 
 app.config: $(CUTTLEFISH_SCRIPT)
 	$(verbose) $(CUTTLEFISH_SCRIPT) -l info -e etc/ -c etc/dgiot_tdengine.conf -i priv/dgiot_tdengine.schema -d data
+
+## Compile-only check with the CI header stubs (same command as .github/workflows/ci.yml).
+## Needs Docker. dgiot/dgiot_device are platform apps not on Hex, so the real headers
+## cannot be resolved; ci/stubs only makes the sources parse -- see the CI file header.
+OTP_IMAGE ?= erlang:27-slim
+CI_EBIN ?= _build/ci-ebin
+
+check-compile:
+	@mkdir -p $(CI_EBIN)
+	@docker run --rm -v "$(CURDIR)":/w -w /w $(OTP_IMAGE) sh -c 'erlc -I include -I ci/stubs -o $(CI_EBIN) $$(find src -name "*.erl") && echo "erlc OK: $$(ls -1 $(CI_EBIN)/*.beam | wc -l) modules compiled to $(CI_EBIN)/"'

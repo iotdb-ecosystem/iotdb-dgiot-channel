@@ -1,0 +1,86 @@
+name: CI
+
+# =============================================================================
+# READ THIS FIRST: this workflow is a COMPILE-ONLY check, not a runtime CI.
+#
+# Why it cannot be a normal `rebar3 compile`: this repo depends on the dgiot
+# platform. rebar.config has {deps, []}, and the 18 -include_lib directives in
+# src/ point at dgiot/include/logger.hrl (16) and
+# dgiot_device/include/dgiot_device.hrl (2). dgiot, dgiot_parse, dgiot_bridge
+# and dgiot_device -- the applications named in src/dgiot_tdengine.app.src --
+# are closed-source dgiot platform apps and are NOT published on Hex, so they
+# can never be fetched or built here. (The vendored ./rebar3 escript is also
+# stale: it dies with 'BEAM file was compiled for an old version of the
+# runtime system'.)
+#
+# So the job compiles src/ (23 modules) with plain `erlc` against ci/stubs/, a
+# hand-written stand-in for those two platform headers. The stubs are no-ops:
+# ?LOG/2 and ?LOG/3 expand to the atom `ok`, and dgiot_device.hrl is empty
+# because nothing in src/ actually references it.
+#
+# WHAT A GREEN BUILD MEANS:   every module in src/ parses, and every macro and
+#                             include reference resolves. That is all.
+# WHAT IT DOES NOT MEAN:      that the channel works, that logging works, that
+#                             the dgiot/emqx runtime contracts hold, or that
+#                             the IoTDB REST calls are correct. The stub only
+#                             guarantees syntax and macro resolution -- it does
+#                             not make anything runnable.
+#
+# eunit is deliberately NOT run: test/ needs the dgiot platform runtime.
+# =============================================================================
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: erlc compile check (OTP 27, stubbed platform headers)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Same image used for the local `make check-compile` run.
+      # Pinned to the erlang:27 line on purpose: plain `rebar3 eunit`/CI on
+      # other OTP majors would surface unrelated syntax drift.
+      OTP_IMAGE: erlang:27-slim
+      OUT: _build/ci-ebin
+    steps:
+      - uses: actions/checkout@v4
+
+      # The erlang image ships without git, so actions/checkout cannot run
+      # inside it; the job therefore drives the image through `docker run`
+      # rather than a `container:` job.
+      - name: Show toolchain
+        run: |
+          docker run --rm "$OTP_IMAGE" erl -noshell \
+            -eval 'io:format("erlc / OTP ~s~n", [erlang:system_info(otp_release)]), halt().'
+
+      - name: Compile src/ with erlc
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUT"
+          sources=()
+          while IFS= read -r f; do sources+=("$f"); done < <(find src -name '*.erl' | sort)
+          echo "erlc -I include -I ci/stubs -o $OUT ${#sources[@]} sources"
+          docker run --rm -v "$PWD":/w -w /w "$OTP_IMAGE" \
+            erlc -I include -I ci/stubs -o "$OUT" "${sources[@]}"
+
+      - name: Verify every source produced a beam
+        run: |
+          set -euo pipefail
+          compiled=$(find "$OUT" -name '*.beam' | wc -l | tr -d ' ')
+          sources=$(find src -name '*.erl' | wc -l | tr -d ' ')
+          echo "erlc OK: compiled $compiled of $sources modules into $OUT/"
+          test "$compiled" -eq "$sources" \
+            || { echo "FAIL: $compiled beams for $sources sources"; exit 1; }
+
+      - name: Upload beams
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-ebin
+          path: ${{ env.OUT }}
+          if-no-files-found: error

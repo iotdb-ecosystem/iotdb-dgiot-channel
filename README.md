@@ -42,6 +42,15 @@ The connector uses `/rest/v2/query`, `/rest/v2/nonQuery`, and
 `/rest/v2/insertRecords`. Enable REST v2 on the server and authorize the
 configured account to create databases and timeseries.
 
+## Continuous integration
+
+CI is a **compile-only** check, not a runtime CI: it runs `erlc` over every
+module in `src/` against `ci/stubs/` (`make check-compile` locally). The dgiot
+platform headers (`dgiot/include/logger.hrl`,
+`dgiot_device/include/dgiot_device.hrl`) are not published on Hex, so those
+stubs only guarantee that the sources parse and that macro references resolve
+-- they say nothing about runtime behaviour, and eunit is not run.
+
 ## Tests
 
 Run the unit tests with `rebar3 eunit`. The REST round-trip test is skipped
