@@ -57,3 +57,7 @@ rebar3 eunit
 The opt-in test creates a temporary database with a randomized name, inserts
 one point, queries it back, and drops the database in an `after` cleanup block.
 It is omitted from the EUnit suite when the endpoint variables are unset.
+
+## Provenance
+
+This project is the Apache IoTDB counterpart of [`dgiot/dgiot_tdengine`](https://github.com/dgiot/dgiot_tdengine), a TDengine sink integration. Upstream is licensed under Apache-2.0; any upstream code adapted for IoTDB remains under that license. Attribution is recorded in [NOTICE](NOTICE).

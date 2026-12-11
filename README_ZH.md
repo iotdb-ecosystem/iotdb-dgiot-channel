@@ -35,3 +35,7 @@ rebar3 eunit
 ```
 
 REST 往返测试需要设置 `IOTDB_REST_URL`、`IOTDB_REST_USERNAME` 和 `IOTDB_REST_PASSWORD`。该测试会创建随机命名的临时数据库，写入并读取一条记录，最后清理临时数据库。
+
+## 上游来源
+
+本项目是 [`dgiot/dgiot_tdengine`](https://github.com/dgiot/dgiot_tdengine) 的 Apache IoTDB 对应实现，该上游是面向 TDengine 的数据管道集成。上游采用 Apache-2.0 协议，本项目改编自上游的部分沿用该协议，署名见 [NOTICE](NOTICE)。
