@@ -13,6 +13,7 @@
      dgiot_device
     ]},
   {env,[]},
+  {mod, {dgiot_iotdb_app, []}},
   {modules, []},
 
   {maintainers, []},

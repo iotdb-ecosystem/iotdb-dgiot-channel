@@ -13,7 +13,7 @@ name: CI
 # stale: it dies with 'BEAM file was compiled for an old version of the
 # runtime system'.)
 #
-# So the job compiles src/ (11 modules) with plain `erlc` against ci/stubs/, a
+# So the job compiles src/ (13 modules) with plain `erlc` against ci/stubs/, a
 # hand-written stand-in for those two platform headers. The stubs are no-ops:
 # ?LOG/3 expands to the atom `ok`, and dgiot_device.hrl is empty
 # because nothing in src/ actually references it.
