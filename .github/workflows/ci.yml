@@ -49,7 +49,7 @@ jobs:
       OTP_IMAGE: erlang:27-slim
       OUT: _build/ci-ebin
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # The erlang image ships without git, so actions/checkout cannot run
       # inside it; the job therefore drives the image through `docker run`
@@ -79,7 +79,7 @@ jobs:
             || { echo "FAIL: $compiled beams for $sources sources"; exit 1; }
 
       - name: Upload beams
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: ci-ebin
           path: ${{ env.OUT }}
